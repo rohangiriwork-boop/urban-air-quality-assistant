@@ -1,0 +1,9 @@
+{
+  "short_name": "SmogDefense",
+  "name": "Urban Air Quality & Smog Defense Assistant",
+  "icons": [],
+  "start_url": ".",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "display": "standalone"
+}
