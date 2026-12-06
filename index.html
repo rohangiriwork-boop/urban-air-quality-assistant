@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Urban Air Quality & Smog Defense Assistant</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#1e293b">
+</head>
+<body>
+  <header class="app-header">
+    <div class="logo-container">
+      <span class="logo-icon">🌫️</span>
+      <div>
+        <h1>Urban Air Quality Assistant</h1>
+        <p class="subtitle">AI-Powered Winter Smog Defense & AQI Advisor</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn btn-secondary">☀️ Light Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-card">
+      <h2>📍 Location & Persona Settings</h2>
+      <div class="controls-grid">
+        <div class="form-group">
+          <label for="citySelect">Preset City:</label>
+          <select id="citySelect" class="form-control">
+            <option value="22.5958,88.3425" selected>Kolkata / Howrah (22.5958, 88.3425)</option>
+            <option value="28.6139,77.2090">Delhi NCR (28.6139, 77.2090)</option>
+            <option value="19.0760,72.8777">Mumbai (19.0760, 72.8777)</option>
+            <option value="12.9716,77.5946">Bengaluru (12.9716, 77.5946)</option>
+            <option value="25.5941,85.1376">Patna (25.5941, 85.1376)</option>
+            <option value="26.8467,80.9462">Lucknow (26.8467, 80.9462)</option>
+            <option value="custom">Custom Coordinates...</option>
+          </select>
+        </div>
+
+        <div class="form-group custom-coords" id="customCoordsGroup" style="display:none;">
+          <label for="customLat">Lat:</label>
+          <input type="number" id="customLat" step="0.0001" placeholder="22.5958" class="form-control">
+          <label for="customLng">Lng:</label>
+          <input type="number" id="customLng" step="0.0001" placeholder="88.3425" class="form-control">
+          <button id="applyCustomCoords" class="btn btn-primary">Apply</button>
+        </div>
+
+        <div class="form-group">
+          <label for="personaSelect">Household Persona:</label>
+          <select id="personaSelect" class="form-control">
+            <option value="general">General Adult</option>
+            <option value="children">Children & Infants</option>
+            <option value="vulnerable">Elderly / Asthma / Respiratory Care</option>
+            <option value="commuter">Outdoor Commuter</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="aqi-section">
+      <div class="aqi-card cpcb-card">
+        <h3>🇮🇳 Indian CPCB NAQI</h3>
+        <div class="aqi-value" id="cpcbVal">--</div>
+        <span class="badge" id="cpcbBadge">Loading...</span>
+        <p id="cpcbDesc" class="aqi-desc">Fetching live telemetry...</p>
+      </div>
+
+      <div class="aqi-card epa-card">
+        <h3>🇺🇸 US EPA AQI</h3>
+        <div class="aqi-value" id="epaVal">--</div>
+        <span class="badge" id="epaBadge">Loading...</span>
+        <p id="epaDesc" class="aqi-desc">Fetching live telemetry...</p>
+      </div>
+    </section>
+
+    <section class="telemetry-section">
+      <h3>🔬 Live Telemetry Breakdown</h3>
+      <div class="telemetry-grid">
+        <div class="telemetry-item"><span>PM2.5:</span> <strong id="pm25Val">--</strong> µg/m³</div>
+        <div class="telemetry-item"><span>PM10:</span> <strong id="pm10Val">--</strong> µg/m³</div>
+        <div class="telemetry-item"><span>NO₂:</span> <strong id="no2Val">--</strong> µg/m³</div>
+        <div class="telemetry-item"><span>CO:</span> <strong id="coVal">--</strong> µg/m³</div>
+        <div class="telemetry-item"><span>O₃:</span> <strong id="o3Val">--</strong> µg/m³</div>
+      </div>
+    </section>
+
+    <section class="decisions-section">
+      <h2>💡 "Should I...?" Actionable Decision Cards</h2>
+      <div class="decisions-grid">
+        <div class="card decision-card">
+          <h4>🪟 1. Window Ventilation Window</h4>
+          <p id="decVent">Calculating optimal window...</p>
+        </div>
+        <div class="card decision-card">
+          <h4>😷 2. N95 / P100 Mask Necessity</h4>
+          <p id="decMask">Evaluating persona risk...</p>
+        </div>
+        <div class="card decision-card">
+          <h4>🏃 3. Outdoor Exercise / Walk Safety</h4>
+          <p id="decExercise">Analyzing smog levels...</p>
+        </div>
+        <div class="card decision-card">
+          <h4>🏠 4. Indoor Air Defense & Daily Routine</h4>
+          <p id="decIndoor">Generating defense hacks...</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-section">
+      <div class="chart-header">
+        <h2>📈 24-Hour Smog & Thermal Inversion Forecast</h2>
+        <button id="downloadPlanBtn" class="btn btn-success">📥 Download Family Clean-Air Action Plan</button>
+      </div>
+      <div class="canvas-container">
+        <canvas id="forecastChart" width="800" height="300"></canvas>
+      </div>
+    </section>
+
+    <section class="chat-section">
+      <h2>🤖 Gemini AI Smog Advisor</h2>
+      <div class="apiKey-box">
+        <label for="geminiApiKey">Gemini API Key (Optional):</label>
+        <input type="password" id="geminiApiKey" placeholder="Enter key for Gemini 2.5 Flash live LLM..." class="form-control">
+        <button id="saveKeyBtn" class="btn btn-secondary">Save Key</button>
+        <span class="key-status" id="keyStatus">Zero-Key Fallback Active</span>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="chat-msg bot-msg">Hello! I am your AI Smog Advisor. Ask me anything about winter smog protection, air purifiers, or AQI health precautions.</div>
+      </div>
+      <div class="chat-input-group">
+        <input type="text" id="chatInput" placeholder="Ask a question (e.g., Should I buy an air purifier for asthma?)..." class="form-control">
+        <button id="sendChatBtn" class="btn btn-primary">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Created by <strong>Rohan Giri</strong> | PromptWars: Virtual</p>
+    <p>
+      <a href="https://github.com/rohangiriwork-boop" target="_blank" rel="noopener">GitHub Profile</a> |
+      <a href="https://www.linkedin.com/in/rohankumargiri-connect" target="_blank" rel="noopener">LinkedIn Profile</a>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
